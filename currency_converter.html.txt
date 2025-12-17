@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>匯率換算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .converter-box {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        input[type="number"] {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .swap-btn {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin: 15px 0;
+        }
+
+        .swap-btn:hover {
+            background: #5568d3;
+        }
+
+        .result {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 20px;
+        }
+
+        .rate-info {
+            text-align: center;
+            color: #666;
+            font-size: 13px;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        .currency-flag {
+            display: inline-block;
+            margin-right: 8px;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💱 匯率換算器</h1>
+        <p class="subtitle">即時匯率換算工具</p>
+        
+        <div class="converter-box">
+            <div class="input-group">
+                <label for="fromCurrency">從</label>
+                <select id="fromCurrency">
+                    <option value="JPY">🇯🇵 日幣 (JPY)</option>
+                    <option value="USD">🇺🇸 美金 (USD)</option>
+                    <option value="TWD">🇹🇼 台幣 (TWD)</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="amount">金額</label>
+                <input type="number" id="amount" placeholder="輸入金額" value="1000" min="0" step="0.01">
+            </div>
+
+            <button class="swap-btn" onclick="swapCurrencies()">⇅ 交換貨幣</button>
+
+            <div class="input-group">
+                <label for="toCurrency">到</label>
+                <select id="toCurrency">
+                    <option value="JPY">🇯🇵 日幣 (JPY)</option>
+                    <option value="USD">🇺🇸 美金 (USD)</option>
+                    <option value="TWD" selected>🇹🇼 台幣 (TWD)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="result" id="result">= 0.00 TWD</div>
+        <div class="rate-info" id="rateInfo">匯率: 1 JPY = 0.21 TWD</div>
+    </div>
+
+    <script>
+        // 匯率數據 (相對於 TWD)
+        const rates = {
+            TWD: 1,
+            JPY: 0.21,      // 1 日幣 ≈ 0.21 台幣
+            USD: 31.5       // 1 美金 ≈ 31.5 台幣
+        };
+
+        const fromSelect = document.getElementById('fromCurrency');
+        const toSelect = document.getElementById('toCurrency');
+        const amountInput = document.getElementById('amount');
+        const resultDiv = document.getElementById('result');
+        const rateInfoDiv = document.getElementById('rateInfo');
+
+        function convert() {
+            const from = fromSelect.value;
+            const to = toSelect.value;
+            const amount = parseFloat(amountInput.value) || 0;
+
+            // 先轉換成 TWD,再轉換成目標貨幣
+            const amountInTWD = amount * rates[from];
+            const result = amountInTWD / rates[to];
+
+            // 顯示結果
+            resultDiv.textContent = `= ${result.toFixed(2)} ${to}`;
+
+            // 顯示匯率資訊
+            const rate = rates[from] / rates[to];
+            rateInfoDiv.textContent = `匯率: 1 ${from} = ${rate.toFixed(4)} ${to}`;
+        }
+
+        function swapCurrencies() {
+            const temp = fromSelect.value;
+            fromSelect.value = toSelect.value;
+            toSelect.value = temp;
+            convert();
+        }
+
+        // 監聽變化
+        fromSelect.addEventListener('change', convert);
+        toSelect.addEventListener('change', convert);
+        amountInput.addEventListener('input', convert);
+
+        // 初始計算
+        convert();
+    </script>
+</body>
+</html>
